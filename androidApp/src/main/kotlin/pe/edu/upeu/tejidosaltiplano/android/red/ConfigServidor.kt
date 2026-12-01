@@ -14,7 +14,7 @@ class ConfigServidor(context: Context) : ProveedorUrl {
     private val prefs = context.getSharedPreferences("config_servidor", Context.MODE_PRIVATE)
 
     @Volatile
-    private var actual: String = prefs.getString(CLAVE, null) ?: ApiConfig.BASE_URL
+    private var actual: String = prefs.getString(CLAVE, null)?.let(ApiConfig::normalizar) ?: ApiConfig.BASE_URL
 
     override fun url(): String = actual
 

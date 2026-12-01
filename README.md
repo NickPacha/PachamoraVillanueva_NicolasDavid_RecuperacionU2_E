@@ -27,7 +27,7 @@ persistencia local para trabajar sin conexión.
 2. En la PC, abre PowerShell y ejecuta `ipconfig`. Anota la **Dirección IPv4** del adaptador WiFi (por ejemplo `192.168.1.5`).
 3. Levanta el servidor (`gradlew.bat :server:run`). Si Windows pregunta por el Firewall, permite el acceso en **redes privadas**.
 4. Instala `TejidosAltiplano.apk` en el celular. Si te lo pide, activa *Instalar apps de origen desconocido*.
-5. En la app toca ⚙️ (arriba a la derecha), escribe la IP y toca **Guardar**. El puerto 8080 se agrega solo. La app se sincroniza de inmediato.
+5. En la app toca ⚙️ (arriba a la derecha), escribe **solo la IP** (p. ej. `192.168.1.5`) y toca **Guardar**. El puerto 8080 se agrega solo y, si escribes una ruta como `/api/lotes`, se ignora. La app se sincroniza de inmediato.
 6. Para volver al emulador: ⚙️ → **Emulador**.
 
 ## Cómo probar cada tarea (y las 3 capturas)

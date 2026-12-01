@@ -20,14 +20,19 @@ import kotlinx.serialization.json.Json
 object ApiConfig {
     const val BASE_URL = "http://10.0.2.2:8080/"
 
-    /** Normaliza lo que escribe el usuario: "192.168.1.5" → "http://192.168.1.5:8080/". */
+    /**
+     * Normaliza lo que escribe el usuario y deja solo esquema + host + puerto:
+     * "192.168.1.5" → "http://192.168.1.5:8080/"
+     * "http://192.168.1.5:8080/api/lotes" → "http://192.168.1.5:8080/" (la ruta la pone LotesApi)
+     */
     fun normalizar(entrada: String): String {
-        var url = entrada.trim().trimEnd('/')
-        if (url.isEmpty()) return BASE_URL
-        if (!url.startsWith("http://") && !url.startsWith("https://")) url = "http://$url"
-        val host = url.substringAfter("://")
-        if (!host.contains(':')) url = "$url:8080"
-        return "$url/"
+        val limpio = entrada.trim()
+        if (limpio.isEmpty()) return BASE_URL
+        val esquema = if (limpio.startsWith("https://")) "https" else "http"
+        val hostPuerto = limpio.substringAfter("://").substringBefore('/').substringBefore('?')
+        if (hostPuerto.isEmpty()) return BASE_URL
+        val conPuerto = if (hostPuerto.contains(':')) hostPuerto else "$hostPuerto:8080"
+        return "$esquema://$conPuerto/"
     }
 }
 

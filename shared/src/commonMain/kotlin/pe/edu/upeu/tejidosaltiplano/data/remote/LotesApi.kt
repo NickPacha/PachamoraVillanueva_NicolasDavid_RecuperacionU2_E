@@ -39,7 +39,12 @@ class LotesApi(private val client: HttpClient) {
             }
             val pag = when (val r = respuesta.traducir { it.body<PaginaLotesDto>() }) {
                 is Resultado.Exito -> r.datos
-                is Resultado.Fallo -> return@llamar r
+                is Resultado.Fallo -> return@llamar if (r.error is ErrorApp.NoEncontrado) {
+                    // Un 404 en la lista no es "lote inexistente": la dirección no apunta al servicio
+                    Resultado.Fallo(
+                        ErrorApp.Servidor(404, "No se encontró el servicio en esa dirección (404). Revisa la dirección del servidor en ⚙️."),
+                    )
+                } else r
             }
             val antes = acumulados.size
             pag.contenido.forEach { dto -> dto.id?.let { acumulados[it] = dto } ?: sinId.add(dto) }

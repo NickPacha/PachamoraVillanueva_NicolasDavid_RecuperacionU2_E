@@ -29,6 +29,8 @@ class LotesApiTest {
         assertEquals("http://192.168.1.5:8080/", ApiConfig.normalizar("192.168.1.5"))
         assertEquals("http://192.168.1.5:9000/", ApiConfig.normalizar("http://192.168.1.5:9000/"))
         assertEquals(ApiConfig.BASE_URL, ApiConfig.normalizar("  "))
+        assertEquals("http://192.168.1.5:8080/", ApiConfig.normalizar("http://192.168.1.5:8080/api/lotes"))
+        assertEquals("http://192.168.1.5:8080/", ApiConfig.normalizar("192.168.1.5/api/lotes"))
     }
 
     @Test
