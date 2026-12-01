@@ -15,6 +15,7 @@ import pe.edu.upeu.tejidosaltiplano.core.Resultado
 import pe.edu.upeu.tejidosaltiplano.data.repository.LotesRepository
 import pe.edu.upeu.tejidosaltiplano.domain.DatosLote
 import pe.edu.upeu.tejidosaltiplano.domain.ResultadoRegistro
+import pe.edu.upeu.tejidosaltiplano.domain.Validaciones
 import java.time.LocalDate
 
 /** Nombres de campo tal como los envía el servicio en el 400. */
@@ -99,7 +100,7 @@ class FormularioViewModel(private val repositorio: LotesRepository) : ViewModel(
         }
     }
 
-    fun onPrenda(v: String) = editar(Campos.PRENDA) { it.copy(prenda = v) }
+    fun onPrenda(v: String) = editar(Campos.PRENDA) { it.copy(prenda = v.take(Validaciones.PRENDA_MAX)) }
     fun onTalla(v: String) = editar(Campos.TALLA) { it.copy(talla = v) }
     fun onCantidad(v: String) = editar(Campos.CANTIDAD) { it.copy(cantidad = v.filter(Char::isDigit).take(6)) }
     fun onFechaCorte(v: String) = editar(Campos.FECHA_CORTE) { it.copy(fechaCorte = v.take(10)) }
@@ -118,7 +119,7 @@ class FormularioViewModel(private val repositorio: LotesRepository) : ViewModel(
         // Validación mínima de formato. La regla RN-01 (1..200) la valida el SERVICIO
         // a propósito, para que su rechazo 400 llegue y se muestre junto al campo.
         val errores = buildMap {
-            if (s.prenda.isBlank()) put(Campos.PRENDA, "Ingresa la prenda")
+            Validaciones.validarPrenda(s.prenda)?.let { put(Campos.PRENDA, it) }
             if (s.cantidad.toIntOrNull() == null) put(Campos.CANTIDAD, "Ingresa la cantidad de prendas")
             if (runCatching { LocalDate.parse(s.fechaCorte) }.isFailure) put(Campos.FECHA_CORTE, "Usa el formato AAAA-MM-DD")
             if (s.tejedora.isBlank()) put(Campos.TEJEDORA, "Ingresa el nombre de la tejedora")
@@ -129,7 +130,7 @@ class FormularioViewModel(private val repositorio: LotesRepository) : ViewModel(
         }
 
         val datos = DatosLote(
-            prenda = s.prenda.trim(),
+            prenda = Validaciones.normalizarTexto(s.prenda),
             talla = s.talla,
             cantidad = s.cantidad.toInt(),
             fechaCorte = s.fechaCorte,

@@ -101,7 +101,10 @@ fun FormularioScreen(
                 )
             }
 
-            Campo("Prenda", s.prenda, viewModel::onPrenda, s.errores[Campos.PRENDA], s.enviando)
+            Campo(
+                "Prenda", s.prenda, viewModel::onPrenda, s.errores[Campos.PRENDA], s.enviando,
+                ayuda = "Empieza con letra · letras, números, espacios y . , - ' / ( )",
+            )
             Selector("Talla", s.talla, Catalogos.TALLAS, { it }, viewModel::onTalla, s.errores[Campos.TALLA], s.enviando)
             // TAREA 3 · Aquí aparece el mensaje del 400 del servicio (campo "cantidad")
             Campo(

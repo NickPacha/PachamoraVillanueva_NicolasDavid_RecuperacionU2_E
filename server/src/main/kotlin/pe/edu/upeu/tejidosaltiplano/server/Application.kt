@@ -92,8 +92,13 @@ private fun sembrarDatos() {
 }
 
 /** Devuelve el error de la primera regla incumplida, o null si el lote es válido. */
+private val CARACTERES_PRENDA = Regex("^[\\p{L}\\p{N} .,'/()-]+$")
+
 private fun validar(l: Lote): ErrorCampo? = when {
     l.prenda.isBlank() -> ErrorCampo("prenda", "La prenda es obligatoria")
+    l.prenda.trim().length !in 3..60 -> ErrorCampo("prenda", "La prenda debe tener entre 3 y 60 caracteres")
+    !l.prenda.trim().first().isLetter() || !CARACTERES_PRENDA.matches(l.prenda.trim()) ||
+        l.prenda.count { it.isLetter() } < 3 -> ErrorCampo("prenda", "La prenda debe ser un nombre válido (empieza con letra)")
     l.talla !in TALLAS -> ErrorCampo("talla", "La talla debe ser S, M, L o XL")
     l.cantidad !in 1..200 -> ErrorCampo("cantidad", "El lote debe tener entre 1 y 200 prendas")
     runCatching { LocalDate.parse(l.fechaCorte) }.isFailure -> ErrorCampo("fecha_corte", "La fecha de corte debe tener formato YYYY-MM-DD")

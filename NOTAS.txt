@@ -80,6 +80,10 @@ CORRECCIONES HECHAS DURANTE LAS PRUEBAS
 
 EXTRA (no lo pide el examen)
 ----------------------------
+  - Validación de formato del campo Prenda (Validaciones.validarPrenda, en shared):
+    3 a 60 caracteres, empieza con letra, al menos 3 letras, solo letras (con tildes y ñ),
+    números, espacios y . , - ' / ( ). Rechaza "12345", "@@@", "2 chompas". El servidor de
+    práctica aplica la misma regla y responde 400 con campo "prenda".
   - Botón ⚙️ para cambiar la dirección del servidor y probar desde un celular físico en la
     misma red WiFi. La dirección base sigue definida en un solo lugar (ApiConfig.BASE_URL);
     el cliente la lee en cada petición a través de ProveedorUrl.
