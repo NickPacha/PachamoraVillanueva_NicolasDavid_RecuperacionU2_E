@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import pe.edu.upeu.tejidosaltiplano.android.red.ConfigServidor
 import pe.edu.upeu.tejidosaltiplano.android.red.ObservadorConectividad
 import pe.edu.upeu.tejidosaltiplano.core.ErrorApp
 import pe.edu.upeu.tejidosaltiplano.core.Resultado
@@ -29,6 +30,7 @@ import java.time.format.DateTimeFormatter
 class LotesViewModel(
     private val repositorio: LotesRepository,
     private val conectividad: ObservadorConectividad,
+    private val configServidor: ConfigServidor,
 ) : ViewModel() {
 
     /** Estado de la última sincronización con el servicio (interno). */
@@ -139,6 +141,16 @@ class LotesViewModel(
             }
             _eliminando.update { it - lote.idLocal }
         }
+    }
+
+    /** Dirección actual del servicio (para mostrarla en el diálogo ⚙️). */
+    fun urlServidor(): String = configServidor.url()
+
+    /** Cambia la dirección del servicio y vuelve a sincronizar contra ella. */
+    fun cambiarServidor(entrada: String) {
+        val url = configServidor.guardar(entrada)
+        mostrarMensaje("Servidor: $url")
+        sincronizar()
     }
 
     fun mostrarMensaje(texto: String) {

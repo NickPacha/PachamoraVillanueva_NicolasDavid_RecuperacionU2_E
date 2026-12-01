@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- El servicio del laboratorio es HTTP (sin TLS): se permite solo para el host del emulador. -->
+<!--
+  El servicio del laboratorio es HTTP (sin TLS).
+  Se permite tráfico sin cifrar para poder usar el emulador (10.0.2.2) y también la IP
+  de la PC en la red local cuando se prueba desde un celular físico.
+  Solo para práctica: una app real debe usar HTTPS.
+-->
 <network-security-config>
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">10.0.2.2</domain>
-        <domain includeSubdomains="false">localhost</domain>
-    </domain-config>
+    <base-config cleartextTrafficPermitted="true" />
 </network-security-config>

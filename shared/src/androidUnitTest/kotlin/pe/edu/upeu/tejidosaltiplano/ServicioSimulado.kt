@@ -71,7 +71,7 @@ class ServicioSimulado {
                 else -> respond("", HttpStatusCode.MethodNotAllowed)
             }
         },
-        baseUrl = "http://10.0.2.2:8080/",
+        proveedorUrl = { "http://10.0.2.2:8080/" },
     )
 
     fun sembrar(vararg dtos: LoteDto) = dtos.forEach { val d = it.copy(id = siguienteId++); lotes[d.id!!] = d }

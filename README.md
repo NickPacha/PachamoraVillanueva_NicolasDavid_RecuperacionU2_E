@@ -21,6 +21,15 @@ persistencia local para trabajar sin conexión.
    Trae 5 lotes de ejemplo (#91 a #95); #92 y #95 están **EN_TEJIDO** y #93 está **TERMINADO**.
 3. Ejecuta la configuración **androidApp** en el emulador.
 
+## Probar en un celular físico
+
+1. El celular y la PC deben estar en la **misma red WiFi**.
+2. En la PC, abre PowerShell y ejecuta `ipconfig`. Anota la **Dirección IPv4** del adaptador WiFi (por ejemplo `192.168.1.5`).
+3. Levanta el servidor (`gradlew.bat :server:run`). Si Windows pregunta por el Firewall, permite el acceso en **redes privadas**.
+4. Instala `TejidosAltiplano.apk` en el celular. Si te lo pide, activa *Instalar apps de origen desconocido*.
+5. En la app toca ⚙️ (arriba a la derecha), escribe la IP y toca **Guardar**. El puerto 8080 se agrega solo. La app se sincroniza de inmediato.
+6. Para volver al emulador: ⚙️ → **Emulador**.
+
 ## Cómo probar cada tarea (y las 3 capturas)
 
 | Prueba | Qué hacer |

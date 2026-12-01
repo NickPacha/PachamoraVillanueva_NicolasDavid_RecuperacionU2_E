@@ -77,3 +77,9 @@ CORRECCIONES HECHAS DURANTE LAS PRUEBAS
      (antes, al activar el modo avión podía seguir leyendo "hay red" por un instante y no
      detectaba el regreso). Al volver la red se reintenta la sincronización 1 s, 3 s y 6 s.
   3. La lista sube automáticamente cuando entra un lote nuevo (registrado o pendiente).
+
+EXTRA (no lo pide el examen)
+----------------------------
+  - Botón ⚙️ para cambiar la dirección del servidor y probar desde un celular físico en la
+    misma red WiFi. La dirección base sigue definida en un solo lugar (ApiConfig.BASE_URL);
+    el cliente la lee en cada petición a través de ProveedorUrl.

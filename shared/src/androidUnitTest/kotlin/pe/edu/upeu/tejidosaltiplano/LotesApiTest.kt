@@ -3,6 +3,7 @@ package pe.edu.upeu.tejidosaltiplano
 import kotlinx.coroutines.test.runTest
 import pe.edu.upeu.tejidosaltiplano.core.ErrorApp
 import pe.edu.upeu.tejidosaltiplano.core.Resultado
+import pe.edu.upeu.tejidosaltiplano.data.remote.ApiConfig
 import pe.edu.upeu.tejidosaltiplano.data.remote.LotesApi
 import pe.edu.upeu.tejidosaltiplano.data.remote.jsonTejidos
 import pe.edu.upeu.tejidosaltiplano.data.remote.dto.LoteDto
@@ -21,6 +22,13 @@ class LotesApiTest {
         val pagina = jsonTejidos.decodeFromString<PaginaLotesDto>(json)
         assertEquals("2026-12-01", pagina.contenido.single().fechaCorte)
         assertEquals(92, pagina.contenido.single().id)
+    }
+
+    @Test
+    fun `normaliza la direccion del servidor`() {
+        assertEquals("http://192.168.1.5:8080/", ApiConfig.normalizar("192.168.1.5"))
+        assertEquals("http://192.168.1.5:9000/", ApiConfig.normalizar("http://192.168.1.5:9000/"))
+        assertEquals(ApiConfig.BASE_URL, ApiConfig.normalizar("  "))
     }
 
     @Test

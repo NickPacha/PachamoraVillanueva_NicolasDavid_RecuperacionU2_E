@@ -9,10 +9,10 @@ import pe.edu.upeu.tejidosaltiplano.data.repository.LotesRepository
 
 /**
  * Dependencias compartidas. Todo es `single`: el HttpClient se crea una sola vez
- * para toda la app. AppDatabase y Reloj los aporta cada plataforma.
+ * para toda la app. AppDatabase, Reloj y ProveedorUrl los aporta cada plataforma.
  */
 val sharedModule = module {
-    single { crearHttpClient(engine = httpClientEngine()) }
+    single { crearHttpClient(engine = httpClientEngine(), proveedorUrl = get()) }
     single { LotesApi(get()) }
     single { get<AppDatabase>().loteDao() }
     single { LotesRepository(api = get(), dao = get(), reloj = get()) }

@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -31,6 +32,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -70,6 +72,7 @@ fun LotesScreen(
 
     val snackbar = remember { SnackbarHostState() }
     var porEliminar by remember { mutableStateOf<Lote?>(null) }
+    var editandoServidor by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.mensajes.collect { snackbar.showSnackbar(it, duration = SnackbarDuration.Short) }
@@ -87,6 +90,9 @@ fun LotesScreen(
                 actions = {
                     IconButton(onClick = viewModel::sincronizar) {
                         Icon(Icons.Filled.Refresh, contentDescription = "Actualizar")
+                    }
+                    IconButton(onClick = { editandoServidor = true }) {
+                        Icon(Icons.Filled.Settings, contentDescription = "Servidor")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -140,6 +146,14 @@ fun LotesScreen(
         )
     }
 
+    if (editandoServidor) {
+        DialogoServidor(
+            actual = viewModel.urlServidor(),
+            onGuardar = { viewModel.cambiarServidor(it); editandoServidor = false },
+            onCerrar = { editandoServidor = false },
+        )
+    }
+
     aviso?.let { a ->
         AlertDialog(
             onDismissRequest = viewModel::cerrarAviso,
@@ -149,6 +163,40 @@ fun LotesScreen(
             confirmButton = { TextButton(onClick = viewModel::cerrarAviso) { Text("Entendido") } },
         )
     }
+}
+
+/** Permite apuntar la app a la PC desde un celular físico (misma red WiFi). */
+@Composable
+private fun DialogoServidor(actual: String, onGuardar: (String) -> Unit, onCerrar: () -> Unit) {
+    var texto by remember { mutableStateOf(actual) }
+    AlertDialog(
+        onDismissRequest = onCerrar,
+        icon = { Icon(Icons.Filled.Settings, contentDescription = null) },
+        title = { Text("Dirección del servidor") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "Emulador: 10.0.2.2\nCelular: la IP de tu PC en la misma red WiFi (ipconfig → Dirección IPv4). " +
+                        "Si no escribes puerto se usa el 8080.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                OutlinedTextField(
+                    value = texto,
+                    onValueChange = { texto = it },
+                    label = { Text("Servidor") },
+                    placeholder = { Text("192.168.1.5") },
+                    singleLine = true,
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = { onGuardar(texto) }) { Text("Guardar") } },
+        dismissButton = {
+            Row {
+                TextButton(onClick = { onGuardar("10.0.2.2") }) { Text("Emulador") }
+                TextButton(onClick = onCerrar) { Text("Cancelar") }
+            }
+        },
+    )
 }
 
 @Composable
