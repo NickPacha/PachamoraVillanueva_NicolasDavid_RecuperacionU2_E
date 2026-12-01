@@ -1,0 +1,2 @@
+Capturas de las pruebas en el emulador (Pixel 8, API 37.1).
+El detalle de qué demuestra cada una está en ../NOTAS.txt

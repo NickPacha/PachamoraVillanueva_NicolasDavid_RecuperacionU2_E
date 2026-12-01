@@ -1,0 +1,79 @@
+NOTAS · Examen de Recuperación U2 · Versión E · TejidosAltiplano
+Desarrollo de Aplicaciones Móviles · UPeU · 2026-2
+Alumno: Nicolas David Pachamora Villanueva  (práctica)
+
+ESTADO DE LAS TAREAS
+--------------------
+Tarea 1 · Cliente HTTP compartido y DTO ............ COMPLETA
+  - expect fun httpClientEngine() en commonMain; actual con OkHttp en androidMain.
+  - ContentNegotiation + JSON con ignoreUnknownKeys = true.
+  - BASE_URL en un solo lugar (ApiConfig) aplicada con defaultRequest.
+  - LoteDto @Serializable con @SerialName("fecha_corte") val fechaCorte.
+  - El HttpClient es single de Koin: se crea una vez y se reutiliza.
+
+Tarea 2 · Listar con sus cuatro estados ............ COMPLETA
+  - sealed interface LotesUiState: Cargando / Exito / Vacio / Error.
+  - LotesViewModel expone StateFlow; la pantalla usa collectAsStateWithLifecycle.
+  - Error con mensaje legible (nunca el nombre de la excepción); Vacío con mensaje propio.
+
+Tarea 3 · Registrar y traducir el rechazo ........... COMPLETA
+  - Formulario contra POST /api/lotes; al 201 la lista se actualiza sola (Flow de Room).
+  - El 400 se muestra como supportingText del campo "cantidad".
+  - Rechazo del servicio (ErrorApp.Validacion) distinto de fallo de red (ErrorApp.SinConexion).
+  - Botón deshabilitado + guard en el ViewModel mientras la petición está en curso.
+  - Nota: la regla RN-01 (1..200) NO se valida en el cliente a propósito, para que el 400
+    del servicio llegue y se pueda mostrar junto al campo, como pide la tarea.
+
+Tarea 4 · Editar y eliminar con sus conflictos ...... COMPLETA
+  - Editar carga los datos actuales (desde la base local) y envía PUT.
+  - Eliminar pide confirmación (AlertDialog); con 204 la fila desaparece.
+  - 409: diálogo con el motivo que envía el servicio; la fila permanece.
+  - 404, 409 y fallo de red tienen mensajes diferentes.
+
+Tarea 5 · Funcionar sin conexión .................... COMPLETA
+  - Room KMP: la pantalla observa la base local; la red solo la alimenta.
+  - Respuesta correcta → upsert por remoteId (índice único) en una transacción: no duplica.
+  - Modo avión: la lista sigue visible con aviso "Sin conexión · datos de la última
+    sincronización (fecha/hora)"; cada fila indica "Sincronizado" o "Pendiente de envío".
+  - Registro sin red → fila pendiente; al volver la red (NetworkCallback) se envía y se
+    actualiza en la MISMA fila (Mutex evita doble envío).
+
+SUPUESTOS DECLARADOS
+--------------------
+  - Tallas registradas (RN-02): S, M, L, XL.  Estados: EN_CORTE, EN_TEJIDO, TERMINADO.
+  - La lista se pide sin parámetro fecha (= lotes de hoy). Si la respuesta viene paginada
+    (total > contenido) se piden más páginas con ?pagina=N; si el servicio ignora ese
+    parámetro, el cliente se detiene al no recibir ids nuevos.
+  - iOS no está configurado (solo target Android, como indica el examen).
+
+PRUEBAS
+-------
+  - 11 pruebas unitarias en shared/src/androidUnitTest (MockEngine + DAO en memoria):
+    ./gradlew :shared:testDebugUnitTest  → 11/11 OK
+
+  - Pruebas en emulador (Pixel 8, Android 17 / API 37.1) contra el servidor de práctica,
+    01/12/2026. Evidencia en capturas/:
+
+    Captura                                 Qué demuestra                                 Resultado
+    1_lista_con_datos.jpg                   T2 · lista del día con datos                  OK
+    2_rechazo_400_cantidad.jpg              T3 · cantidad 500 → 400 junto al campo         OK
+    extra_boton_guardando.jpg               T3 · botón desactivado durante el envío        OK
+    extra_registro_exitoso.jpg              T3 · 201 → la lista se actualiza sola          OK
+    extra_confirmar_eliminar.jpg            T4 · confirmación antes de eliminar            OK
+    extra_conflicto_409.jpg                 T4 · #92 EN_TEJIDO → 409, la fila permanece    OK
+    extra_eliminado_ok.jpg                  T4 · #94 → 204, la fila desaparece             OK
+    3_modo_avion.jpg                        T5 · modo avión: lista visible + aviso         OK
+    4_pendiente_sin_red.jpg                 T5 · registro sin red → "Pendiente de envío"   OK
+    5a_vuelve_la_red_sincronizando.jpg      T5 · al volver la red se sincroniza solo       OK
+    5b_pendiente_enviado_sin_duplicar.jpg   T5 · el pendiente sube (#98) sin duplicarse    OK
+
+    El 404 al editar se verificó con prueba unitaria y contra el servidor real
+    (PUT /api/lotes/9999 → ErrorApp.NoEncontrado con su propio mensaje).
+
+CORRECCIONES HECHAS DURANTE LAS PRUEBAS
+---------------------------------------
+  1. AGP 8.12.3 → 8.13.2 (el emulador API 37.1 no instalaba la app con 8.12).
+  2. Conectividad: el observador ahora lleva la cuenta de las redes disponibles
+     (antes, al activar el modo avión podía seguir leyendo "hay red" por un instante y no
+     detectaba el regreso). Al volver la red se reintenta la sincronización 1 s, 3 s y 6 s.
+  3. La lista sube automáticamente cuando entra un lote nuevo (registrado o pendiente).
